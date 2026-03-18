@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusBoard — Sign In / Register</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/auth.css">
+<style>
+  .server-status {
+    font-size: .72rem;
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    margin-bottom: .75rem;
+    padding: .45rem .75rem;
+    background: var(--inp);
+    border: 1px solid var(--inp-bd);
+    border-radius: 8px;
+    color: var(--text3);
+  }
+  .setup-steps {
+    background: var(--inp);
+    border: 1px solid var(--inp-bd);
+    border-radius: 10px;
+    padding: .75rem 1rem;
+    font-size: .76rem;
+    color: var(--text2);
+    margin-top: .75rem;
+  }
+  .setup-steps strong {
+    color: var(--accent);
+    display: block;
+    margin-bottom: .4rem;
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .setup-steps ol {
+    list-style: decimal;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+  }
+  .setup-steps li code {
+    background: rgba(79,142,247,.12);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: .72rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- Animated background -->
+<div class="auth-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="grid-overlay"></div>
+</div>
+
+<!-- Particle canvas -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- Theme toggle -->
+<button class="theme-btn" id="themeBtn">
+  <i class="fas fa-moon" id="themeIcon"></i>
+</button>
+
+<!-- Auth Wrapper -->
+<div class="auth-wrap">
+
+  <!-- ===== LEFT BRAND PANEL ===== -->
+  <div class="brand-panel">
+    <div class="brand-logo">
+      <div class="brand-icon"><i class="fas fa-chart-network"></i></div>
+      <span class="brand-name">NexusBoard</span>
+    </div>
+    <div class="brand-content">
+      <h1 class="brand-headline">Your analytics,<br><span class="gradient-text">reimagined.</span></h1>
+      <p class="brand-sub">Place orders, track them in real-time, and explore a fully custom analytics dashboard built just for you.</p>
+      <!-- <div class="feature-list">
+        <div class="feature-item"><div class="fi-icon"><i class="fas fa-chart-bar"></i></div><span>Custom drag-drop widgets</span></div>
+        <div class="feature-item"><div class="fi-icon"><i class="fas fa-shield-alt"></i></div><span>Role-based access (Admin / User)</span></div>
+        <div class="feature-item"><div class="fi-icon"><i class="fas fa-bolt"></i></div><span>Real-time order management</span></div>
+        <div class="feature-item"><div class="fi-icon"><i class="fas fa-moon"></i></div><span>Dark &amp; light mode</span></div>
+      </div> -->
+    </div>
+    <div class="brand-stats">
+      <div class="bs-item"><div class="bs-num">5+</div><div class="bs-lbl">Widget Types</div></div>
+      <div class="bs-item"><div class="bs-num">2</div><div class="bs-lbl">User Roles</div></div>
+      <div class="bs-item"><div class="bs-num">100%</div><div class="bs-lbl">Secure JWT</div></div>
+    </div>
+  </div>
+
+  <!-- ===== RIGHT AUTH PANEL ===== -->
+  <div class="auth-panel">
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="loginTab" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" id="registerTab" onclick="switchTab('register')">Create Account</button>
+    </div>
+
+    <!-- Server status -->
+    <div class="server-status" id="serverStatus">
+      <i class="fas fa-circle-notch fa-spin"></i> Checking server connection…
+    </div>
+
+    <!-- Alert box -->
+    <div class="auth-alert hidden" id="authAlert">
+      <i class="fas fa-exclamation-circle"></i>
+      <span id="authAlertMsg"></span>
+    </div>
+
+    <!-- ===== LOGIN FORM ===== -->
+    <form class="auth-form" id="loginForm" novalidate onsubmit="return false;">
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-sub">Sign in to your NexusBoard account</p>
+
+      <div style="display:flex;flex-direction:column;gap:.65rem;flex:1;">
+        <div class="af-group full">
+          <label>Email Address <span class="req">*</span></label>
+          <input type="email" id="loginEmail" class="af-input" placeholder="admin@nexus.com" autocomplete="email">
+          <span class="af-err" id="e-loginEmail"></span>
+        </div>
+        <div class="af-group full">
+          <label>Password <span class="req">*</span></label>
+          <div class="pw-wrap">
+            <input type="password" id="loginPassword" class="af-input" placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="pw-toggle" onclick="togglePw('loginPassword', this)">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+          <span class="af-err" id="e-loginPassword"></span>
+        </div>
+        <div class="auth-row">
+          <label class="remember">
+            <input type="checkbox" id="rememberMe"> Remember me
+          </label>
+          <button class="forgot-link" type="button">Forgot password?</button>
+        </div>
+      </div>
+
+      <button class="auth-submit" id="loginBtn" type="button" onclick="doLogin()">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </button>
+
+      <!-- <div class="demo-box">
+        <strong><i class="fas fa-user-shield"></i> Default Admin Credentials</strong>
+        <div class="demo-cred">
+          <span style="cursor:pointer;" onclick="fillAdmin()" title="Click to auto-fill"><i class="fas fa-envelope"></i> admin@nexus.com</span>
+          <span style="cursor:pointer;" onclick="fillAdmin()" title="Click to auto-fill"><i class="fas fa-key"></i> Admin@123</span>
+        </div>
+        <button type="button" onclick="fillAdmin()" style="margin-top:.55rem;width:100%;padding:.38rem;border-radius:7px;border:1px dashed rgba(79,142,247,.35);background:rgba(79,142,247,.08);color:var(--accent);font-size:.72rem;cursor:pointer;font-family:var(--fb);transition:all .2s;">
+          <i class="fas fa-magic"></i> Auto-fill admin credentials
+        </button>
+      </div>
+
+      <div class="demo-box" style="margin-top:.6rem;">
+        <strong><i class="fas fa-wrench"></i> Password not working?</strong>
+        <p style="margin-bottom:.45rem;font-size:.74rem;color:var(--text3);">If you imported schema.sql, the BCrypt hash may be stale. Click below to reset it via the API (backend must be running):</p>
+        <button type="button" id="resetAdminBtn" onclick="resetAdminPassword()" style="width:100%;padding:.4rem;border-radius:7px;border:1px dashed rgba(239,68,68,.35);background:rgba(239,68,68,.08);color:#ef4444;font-size:.72rem;cursor:pointer;font-family:var(--fb);transition:all .2s;">
+          <i class="fas fa-sync"></i> Reset admin password via API
+        </button>
+        <div id="resetResult" style="margin-top:.4rem;font-size:.7rem;display:none;"></div>
+      </div>
+
+      <div class="setup-steps">
+        <strong><i class="fas fa-terminal"></i> Quick Start</strong>
+        <ol>
+          <li>Run DB: <code>mysql -u root -p &lt; database/schema.sql</code></li>
+          <li>Set your MySQL password in <code>application.properties</code></li>
+          <li>Start backend: <code>cd backend &amp;&amp; mvn spring-boot:run</code></li>
+          <li>Open this page with VS Code Live Server</li>
+        </ol>
+      </div> -->
+    </form>
+
+    <!-- ===== REGISTER FORM ===== -->
+    <form class="auth-form hidden" id="registerForm" novalidate onsubmit="return false;">
+      <h2 class="auth-title">Create account</h2>
+      <p class="auth-sub">Join NexusBoard and start placing orders</p>
+
+      <div class="af-grid">
+        <div class="af-group">
+          <label>First Name <span class="req">*</span></label>
+          <input type="text" id="regFirstName" class="af-input" placeholder="John" autocomplete="given-name">
+          <span class="af-err" id="e-regFirstName"></span>
+        </div>
+        <div class="af-group">
+          <label>Last Name <span class="req">*</span></label>
+          <input type="text" id="regLastName" class="af-input" placeholder="Doe" autocomplete="family-name">
+          <span class="af-err" id="e-regLastName"></span>
+        </div>
+        <div class="af-group full">
+          <label>Email Address <span class="req">*</span></label>
+          <input type="email" id="regEmail" class="af-input" placeholder="you@example.com" autocomplete="email">
+          <span class="af-err" id="e-regEmail"></span>
+        </div>
+        <div class="af-group full">
+          <label>Phone Number</label>
+          <input type="text" id="regPhone" class="af-input" placeholder="+91 98765 43210" autocomplete="tel">
+        </div>
+        <div class="af-group">
+          <label>Password <span class="req">*</span></label>
+          <div class="pw-wrap">
+            <input type="password" id="regPassword" class="af-input" placeholder="Min 6 chars" autocomplete="new-password">
+            <button type="button" class="pw-toggle" onclick="togglePw('regPassword', this)">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+          <span class="af-err" id="e-regPassword"></span>
+        </div>
+        <div class="af-group">
+          <label>Confirm Password <span class="req">*</span></label>
+          <div class="pw-wrap">
+            <input type="password" id="regConfirm" class="af-input" placeholder="Repeat password" autocomplete="new-password">
+            <button type="button" class="pw-toggle" onclick="togglePw('regConfirm', this)">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+          <span class="af-err" id="e-regConfirm"></span>
+        </div>
+      </div>
+
+      <button class="auth-submit" id="registerBtn" type="button" onclick="doRegister()" style="margin-top:1rem;">
+        <i class="fas fa-user-plus"></i> Create Account
+      </button>
+    </form>
+
+  </div><!-- end auth-panel -->
+</div><!-- end auth-wrap -->
+
+<script src="js/auth.js"></script>
+</body>
+</html>
